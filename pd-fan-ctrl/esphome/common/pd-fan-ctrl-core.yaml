@@ -18,16 +18,6 @@
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  on_boot:
-    priority: -100
-    then:
-      # repeat the 20 V request once USB PD has had time to finish negotiating
-      - delay: 3s
-      - if:
-          condition:
-            switch.is_on: request_20v
-          then:
-            - lambda: 'if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);'
 
 logger:
 
@@ -72,12 +62,14 @@ switch:
     entity_category: config
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - lambda: 'global_preferences->sync();'   # save now, not at the next 30 min flash write
 
   # Ask the charger for 20 V instead of 15 V (CH224A register 0x0A: 3 = 15 V, 4 = 20 V).
   # Chargers above 45 W only offer their extra power at 20 V. The board is rated for it
   # (converters to 28 V, capacitors 50 V); the 12 V converter runs a little warmer.
-  # The CH224A goes back to 15 V whenever power is removed; this switch re-sends the
-  # request at boot while it's on.
+  # The CH224A goes back to 15 V whenever power is removed; while this switch is on the
+  # firmware re-sends the request at boot and whenever the input is still below 17.5 V.
   - platform: template
     id: request_20v
     name: "Request 20 V"
@@ -89,6 +81,8 @@ switch:
       - lambda: 'if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);'
     turn_off_action:
       - lambda: 'if (!id(ch224_22).write_byte(0x0A, 3)) id(ch224_23).write_byte(0x0A, 3);'
+    on_state:
+      - lambda: 'global_preferences->sync();'   # save now, so it survives a power cut
 
 globals:
   - id: duty                # PWM level currently applied to the fans, 0..1
@@ -293,6 +287,16 @@ binary_sensor:
 # Filter run time: counts a minute whenever the 12 V rail is on. The count is saved
 # to flash, so it survives reboots.
 interval:
+  # 20 V request: re-send it until the charger delivers it (after boot, a replug, or a
+  # charger that wasn't ready the first time)
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            lambda: 'return id(request_20v).state && id(vbus).has_state() && id(vbus).state < 17.5;'
+          then:
+            - lambda: 'if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);'
+
   - interval: 60s
     then:
       - lambda: |-

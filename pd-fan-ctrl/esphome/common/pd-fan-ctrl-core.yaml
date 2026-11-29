@@ -127,7 +127,7 @@ sensor:
     pin: ${pin_d8}
     unit_of_measurement: "RPM"
     accuracy_decimals: 0
-    update_interval: 10s
+    update_interval: 2s     # counts pulses over 2 s: about +-15 RPM resolution
     filters:
       - multiply: 0.5       # 2 pulses per revolution
 
@@ -137,7 +137,7 @@ sensor:
     pin: ${pin_d9}
     unit_of_measurement: "RPM"
     accuracy_decimals: 0
-    update_interval: 10s
+    update_interval: 2s     # counts pulses over 2 s: about +-15 RPM resolution
     filters:
       - multiply: 0.5       # 2 pulses per revolution
 

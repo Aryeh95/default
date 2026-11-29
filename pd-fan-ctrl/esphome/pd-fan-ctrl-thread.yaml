@@ -26,4 +26,6 @@ network:
 
 openthread:
   tlv: !secret thread_tlv
+  # always use the dataset above; without this a dataset saved by an earlier build wins
+  force_dataset: true
   device_type: FTD          # mains powered, so it can also route for other Thread devices

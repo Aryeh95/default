@@ -147,7 +147,11 @@ port the first time.
 - **Zigbee** support in ESPHome is new and only exposes switches, numbers, sensors and binary
   sensors, so the fan is a switch plus a 0–100 % number and "Reset Filter Hours" is a switch
   that turns itself off. Zigbee2MQTT may show the device as generic endpoints.
-- All three were compiled with ESPHome 2026.10.2 but none has run on hardware yet.
+- The Wi-Fi build has run on the first board (XIAO ESP32-C6); Thread and Zigbee compile but
+  haven't been tried.
+- **Request 20 V** (a configuration switch) asks the charger for 20 V instead of 15 V. Most
+  chargers offer only 3 A (45 W) at 15 V; their extra power is only available at 20 V. The board
+  is rated for 20 V; the 12 V converter runs slightly warmer. Off by default.
 
 ### Other XIAO boards
 

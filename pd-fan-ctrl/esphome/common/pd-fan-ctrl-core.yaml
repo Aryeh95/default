@@ -18,6 +18,16 @@
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
+  on_boot:
+    priority: -100
+    then:
+      # repeat the 20 V request once USB PD has had time to finish negotiating
+      - delay: 3s
+      - if:
+          condition:
+            switch.is_on: request_20v
+          then:
+            - lambda: 'if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);'
 
 logger:
 
@@ -62,6 +72,23 @@ switch:
     entity_category: config
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
+
+  # Ask the charger for 20 V instead of 15 V (CH224A register 0x0A: 3 = 15 V, 4 = 20 V).
+  # Chargers above 45 W only offer their extra power at 20 V. The board is rated for it
+  # (converters to 28 V, capacitors 50 V); the 12 V converter runs a little warmer.
+  # The CH224A goes back to 15 V whenever power is removed; this switch re-sends the
+  # request at boot while it's on.
+  - platform: template
+    id: request_20v
+    name: "Request 20 V"
+    icon: "mdi:flash"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - lambda: 'if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);'
+    turn_off_action:
+      - lambda: 'if (!id(ch224_22).write_byte(0x0A, 3)) id(ch224_23).write_byte(0x0A, 3);'
 
 globals:
   - id: duty                # PWM level currently applied to the fans, 0..1

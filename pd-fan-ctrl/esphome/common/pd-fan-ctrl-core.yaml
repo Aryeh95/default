@@ -15,6 +15,11 @@
 #   D8  TACH_MCU   FAN1 tach, 2 pulses per revolution
 #   D9  TACH2_MCU  FAN2 tach, 2 pulses per revolution
 
+substitutions:
+  # Speed used when the fan is on but has no speed set: after a power cut before the
+  # speed was saved, or when Home Assistant turns it on without choosing one.
+  fan_default_speed: "50"
+
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
@@ -108,38 +113,50 @@ script:
   #   ("Charger OK"); on a 5 V-only supply the fans stay off.
   # - On start-up the fans begin at 20 % and ramp to the set speed in 5 % steps
   #   every 100 ms, so 4-5 fans don't all draw full start-up current at once.
+  # - "On" with a speed of 0 becomes fan_default_speed, so the fans never sit at an
+  #   unreported minimum (P14 PST fans stop completely below 5 %).
   - id: apply_fan
     mode: restart
     then:
       - if:
+          # on with no speed set: pick the default speed. That publishes a new fan
+          # state, which runs this script again with a speed to ramp to.
           condition:
-            lambda: 'return id(purifier).state && id(charger_ok).state;'
+            lambda: 'return id(purifier).state && id(purifier).speed == 0;'
           then:
+            - fan.turn_on:
+                id: purifier
+                speed: ${fan_default_speed}
+          else:
             - if:
                 condition:
-                  switch.is_off: fan_power
+                  lambda: 'return id(purifier).state && id(charger_ok).state;'
                 then:
+                  - if:
+                      condition:
+                        switch.is_off: fan_power
+                      then:
+                        - lambda: |-
+                            id(duty) = 0.2f;
+                            id(fan_pwm).set_level(id(duty));
+                        - switch.turn_on: fan_power
+                        - delay: 500ms
+                  - while:
+                      condition:
+                        lambda: 'return fabsf(id(duty) - id(purifier).speed / 100.0f) > 0.001f;'
+                      then:
+                        - lambda: |-
+                            const float target = id(purifier).speed / 100.0f;
+                            const float step = 0.05f;
+                            if (id(duty) < target) id(duty) = std::min(target, id(duty) + step);
+                            else id(duty) = std::max(target, id(duty) - step);
+                            id(fan_pwm).set_level(id(duty));
+                        - delay: 100ms
+                else:
+                  - switch.turn_off: fan_power
                   - lambda: |-
-                      id(duty) = 0.2f;
-                      id(fan_pwm).set_level(id(duty));
-                  - switch.turn_on: fan_power
-                  - delay: 500ms
-            - while:
-                condition:
-                  lambda: 'return fabsf(id(duty) - id(purifier).speed / 100.0f) > 0.001f;'
-                then:
-                  - lambda: |-
-                      const float target = id(purifier).speed / 100.0f;
-                      const float step = 0.05f;
-                      if (id(duty) < target) id(duty) = std::min(target, id(duty) + step);
-                      else id(duty) = std::max(target, id(duty) - step);
-                      id(fan_pwm).set_level(id(duty));
-                  - delay: 100ms
-          else:
-            - switch.turn_off: fan_power
-            - lambda: |-
-                id(duty) = 0.0f;
-                id(fan_pwm).set_level(0.0f);
+                      id(duty) = 0.0f;
+                      id(fan_pwm).set_level(0.0f);
 
 sensor:
   - platform: pulse_counter

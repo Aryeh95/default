@@ -21,3 +21,8 @@ wifi:
   ap: {}                    # fallback hotspot if the Wi-Fi network can't be reached
 
 captive_portal:
+
+sensor:
+  - platform: wifi_signal
+    name: "Wi-Fi Signal"
+    update_interval: 60s

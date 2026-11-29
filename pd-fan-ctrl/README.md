@@ -27,9 +27,24 @@ case/        OpenSCAD case model and STL files
 scripts/     generators for the board, schematic and order files
 ```
 
-**Status: designed and rule-checked, not built.** Measure the 5 V and 12 V rails on the first board
-before connecting fans or plugging in the XIAO (see [the first-board checks](#things-to-check-on-the-first-board)). The board passes KiCad DRC with 0 violations and
-0 unconnected items, and the schematic, PCB and `design.py` netlists match (33 nets / 142 pins).
+**Status: built and working (first JLCPCB batch, XIAO ESP32-C6, Wi-Fi firmware).** Results from
+the first board:
+
+| Check | Result |
+|---|---|
+| VBUS from a 100 W PD charger | 14.9 V at 15 V; 19.87 V with "Request 20 V" on, also after a replug |
+| 5 V rail | 5.195 V |
+| 12 V fan rail | 12.29 V at both 15 V and 20 V input; off when the fan is off |
+| Charger readout over I2C | 3.00 A / 45 W at 15 V, 5.00 A / 99 W at 20 V |
+| Fans | Two 120 mm fans at 100 %, RPM read on both headers (3,162 RPM on a 3,150 RPM-rated fan); 8 W from the charger |
+| OTA update | Works from the ESPHome Device Builder |
+
+Still to check: 12 V converter temperature with 7 fans at 100 %, and Wi-Fi signal compared with a
+bare XIAO. Measure the 5 V and 12 V rails on any new board before connecting fans or plugging in
+the XIAO (see [the first-board checks](#things-to-check-on-the-first-board)).
+
+The board passes KiCad DRC with 0 violations and 0 unconnected items, and the schematic, PCB and
+`design.py` netlists match (33 nets / 142 pins).
 
 A version with an ESP32-C6-MINI-1 module soldered to the board was also designed and then set
 aside, because JLCPCB only fits that module with Standard PCBA. Its design and generated files are
@@ -149,6 +164,10 @@ port the first time.
   that turns itself off. Zigbee2MQTT may show the device as generic endpoints.
 - The Wi-Fi build has run on the first board (XIAO ESP32-C6); Thread and Zigbee compile but
   haven't been tried.
+- **Updating:** flash over USB once (web.esphome.io, which wipes the Wi-Fi settings), then
+  update over Wi-Fi from the ESPHome Device Builder add-on in Home Assistant: copy
+  `pd-fan-ctrl-wifi.yaml`, `common/` and `boards/` into `/config/esphome/`, add `wifi_ssid` and
+  `wifi_password` to its secrets, and use Install → Wirelessly.
 - **Request 20 V** (a configuration switch) asks the charger for 20 V instead of 15 V. Most
   chargers offer only 3 A (45 W) at 15 V; their extra power is only available at 20 V. The board
   is rated for 20 V; the 12 V converter runs slightly warmer. Off by default.

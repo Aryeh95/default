@@ -26,6 +26,8 @@ esphome:
 
 logger:
 
+debug:                      # provides the "Reset Reason" sensor
+
 # Filter Hours is saved to flash; writing it every 30 min instead of every minute
 # spares the flash. A power cut loses at most 30 min of the count.
 preferences:
@@ -111,8 +113,9 @@ script:
   # Applies the fan entity's state to the hardware.
   # - The 12 V rail is only switched on while the charger supplies 15 V
   #   ("Charger OK"); on a 5 V-only supply the fans stay off.
-  # - On start-up the fans begin at 20 % and ramp to the set speed in 5 % steps
-  #   every 100 ms, so 4-5 fans don't all draw full start-up current at once.
+  # - On start-up the fans begin at 20 % and ramp to the set speed in 2 % steps
+  #   every 100 ms (about 4 s to full speed), so many fans don't all draw full
+  #   start-up current at once.
   # - "On" with a speed of 0 becomes fan_default_speed, so the fans never sit at an
   #   unreported minimum (P14 PST fans stop completely below 5 %).
   - id: apply_fan
@@ -136,6 +139,17 @@ script:
                       condition:
                         switch.is_off: fan_power
                       then:
+                        # with "Request 20 V" on, start the fans only once 20 V has
+                        # arrived: the board always powers up at 15 V, where the
+                        # charger allows 3 A, too little for many fans starting at once
+                        - if:
+                            condition:
+                              switch.is_on: request_20v
+                            then:
+                              - wait_until:
+                                  condition:
+                                    lambda: 'return id(vbus).has_state() && id(vbus).state > 17.5;'
+                                  timeout: 15s
                         - lambda: |-
                             id(duty) = 0.2f;
                             id(fan_pwm).set_level(id(duty));
@@ -147,7 +161,7 @@ script:
                       then:
                         - lambda: |-
                             const float target = id(purifier).speed / 100.0f;
-                            const float step = 0.05f;
+                            const float step = 0.02f;   // 20 % -> 100 % in about 4 s
                             if (id(duty) < target) id(duty) = std::min(target, id(duty) + step);
                             else id(duty) = std::max(target, id(duty) - step);
                             id(fan_pwm).set_level(id(duty));
@@ -159,6 +173,10 @@ script:
                       id(fan_pwm).set_level(0.0f);
 
 sensor:
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic
+
   - platform: pulse_counter
     id: fan1_rpm
     name: "Fan 1 RPM"
@@ -231,6 +249,13 @@ sensor:
     lambda: 'return id(filter_minutes) / 60.0f;'
 
 text_sensor:
+  # why the board last restarted: "Power on" = it lost power (e.g. the charger cut
+  # out), "Brownout" = its supply dipped, anything else = a firmware reset or crash
+  - platform: debug
+    reset_reason:
+      name: "Reset Reason"
+      entity_category: diagnostic
+
   # Protocol the CH224A negotiated (register 0x09)
   - platform: template
     name: "Charger Protocol"

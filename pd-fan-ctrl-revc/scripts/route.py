@@ -336,11 +336,11 @@ def manual(r):
     r.add_track("VBUS", B, [(8.9, 11.55), (8.9, 17.4)], 0.8, g)
     # low-resistance input path on the bottom layer: J1 straight across to the shunt
     r.add_track("VBUS", B, [(8.9, 11.55), (23.4, 11.55)], 1.5, g)
+    # two vias side by side, and the current enters RS1 pad 1 only from its outer end,
+    # so the INA226's IN+ tap on the pad's inner end sees the shunt alone (Kelvin)
+    r.add_via("VBUS", 22.3, 11.55, 1.0, 0.5, g)
     r.add_via("VBUS", 23.4, 11.55, 1.0, 0.5, g)
-    r.add_via("VBUS", 23.4, 12.65, 1.0, 0.5, g)
-    r.add_track("VBUS", B, [(23.4, 11.55), (23.4, 12.65)], 1.5, g)
-    r.add_track("VBUS", T, [(23.4, 11.55), (24.8, 11.55), (24.8, 12.04)], 1.0, g)
-    r.add_track("VBUS", T, [(23.4, 12.65), (24.4, 12.65)], 1.0, g)
+    r.add_track("VBUS", T, [(22.3, 11.55), (24.8, 11.55), (24.8, 12.04)], 1.2, g)
     r.add_track("CC_A", T, [(7.29, 12.75), (11.0, 12.75)], 0.2)
     g = r.add_track("CC_B", T, [(7.29, 15.75), (10.4, 15.75)], 0.2)
     r.add_via("CC_B", 10.4, 15.75, 0.6, 0.3, g)
@@ -364,13 +364,16 @@ def manual(r):
     r.add_via("GND", 16.3, 13.7, 0.6, 0.3, g)
     r.add_track("VBUS", T, [(21.8, 14.5), (22.6, 14.5), (24.1, 13.0), (24.3, 12.6)], 0.25)   # IN+
     g = r.add_track("VIN", T, [(21.8, 15.0), (21.8, 15.5)], 0.25)             # IN- and VBUS pin
-    r.add_track("VIN", T, [(21.8, 15.25), (24.2, 15.25)], 0.25, g)
+    # IN- taps RS1 pad 2 at its inner end; the load current leaves from the pad centre down
+    r.add_track("VIN", T, [(21.8, 15.25), (23.6, 15.25), (24.3, 14.55)], 0.25, g)
     g = r.add_track("GND", T, [(21.8, 16.0), (23.0, 16.0)], 0.25)
     r.add_via("GND", 23.4, 16.0, 0.6, 0.3, g)
     r.add_track("GND", T, [(23.0, 16.0), (23.4, 16.0)], 0.3, g)
     g = r.add_track("+3V3", T, [(21.8, 16.5), (21.8, 17.7), (19.0, 17.7), (18.825, 18.6)], 0.3)
     r.add_track("+3V3", T, [(21.8, 17.7), (23.6, 17.7)], 0.3, g)            # via to the XIAO's 3V3
     r.add_via("+3V3", 23.6, 17.7, 0.8, 0.4, g)
+    g = r.add_track("TACH1_MCU", T, [(19.2, 44.77), (19.2, 43.6)], 0.25)      # FAN1 tach escape
+    r.add_via("TACH1_MCU", 19.2, 43.6, 0.7, 0.3, g)
     g = r.add_track("GND", T, [(45.88, 16.58), (44.3, 16.58)], 0.5)          # XIAO GND pin into the pour
     r.add_via("GND", 44.3, 16.58, 0.8, 0.4, g)
     g = r.add_track("SDA", T, [(17.4, 16.0), (15.9, 16.0)], 0.25)            # I2C escapes
@@ -564,7 +567,7 @@ def plan(board):
     return out
 
 
-ESCAPES = [("SDA", 13.0, 6.96, 4.6), ("SCL", 14.0, 6.96, 4.6)]
+ESCAPES = [("SDA", 13.0, 6.96, 4.6), ("SCL", 14.0, 6.96, 4.6), ("TACH1_MCU", 19.2, 44.77, 43.6)]
 
 
 def prune_unused_escapes(board):
@@ -586,7 +589,9 @@ def prune_unused_escapes(board):
                 and all(abs(px - x) < eps for px, py in ends(t))]
         joins = [py for t in segs if t not in stub for px, py in ends(t)
                  if abs(px - x) < eps and y1 - eps <= py <= y0 + eps]
-        if stub and joins:
+        if stub and (not joins or min(joins) >= y0 - eps):
+            board.Remove(stub[0])          # joined at the pad itself: no stub needed
+        elif stub and joins:
             top = min(joins)
             stub[0].SetStart(VECTOR2I(FromMM(x), FromMM(y0)))
             stub[0].SetEnd(VECTOR2I(FromMM(x), FromMM(top)))

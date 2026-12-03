@@ -153,7 +153,7 @@ def place():
     if os.path.exists(PCB):
         os.remove(PCB)
     board = pcbnew.NewBoard(PCB)
-    board.SetCopperLayerCount(4)
+    board.SetCopperLayerCount(2)
 
     nets = {}
 
@@ -256,7 +256,7 @@ def add_keepout(board):
     z.SetDoNotAllowPads(False)
     z.SetDoNotAllowFootprints(False)
     ls = pcbnew.LSET()
-    for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+    for l in (pcbnew.F_Cu, pcbnew.B_Cu):
         ls.AddLayer(l)
     z.SetLayerSet(ls)
     z.SetZoneName("XIAO antenna keep-out")
@@ -270,8 +270,7 @@ def add_keepout(board):
 def add_gnd_zones(board):
     gnd = board.FindNet("GND")
     m = 0.0
-    # 4 layers: top and bottom pours plus two solid inner ground planes
-    for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(board)
         z.SetLayer(layer)
         z.SetNet(gnd)
@@ -300,9 +299,17 @@ def finish_silk(board):
     text(board, "USB", D.XIAO_X, 21.4, 0.8)
     text(board, "I2C", 69.5, 6.9, 0.8)
     text(board, "UART", 69.5, 19.3, 0.8)
+    # per-pin labels, as on rev B
+    for i, s in enumerate(("G", "3V3", "SDA", "SCL")):
+        text(board, s, 67.8, 9.0 + 2.54 * i, 0.8, just="R")
+    for i, s in enumerate(("G", "5V", "RX", "TX")):
+        text(board, s, 67.8, 21.5 + 2.54 * i, 0.8, just="R")
     for i, c in enumerate(("A", "B", "C")):
         x0 = D.CELLS[c][1] - 8.0
         text(board, "FAN%d" % (i + 1), x0 + 10.0, 53.6, 0.9, just="L")
+        # fan header pins, just below the header body
+        for k, s in enumerate(("G", "12", "T", "P")):
+            text(board, s, x0 + 2.54 * k, 55.1, 0.8)
 
 
 def line_board(board, x0, y0, x1, y1, w=0.15):

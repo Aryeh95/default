@@ -36,6 +36,9 @@ MPN = {
     "C2836437": ("KNSCHA", "RVE100UF35V67RV0072"),
     "C49851": ("TI", "INA226AIDGSR"),
     "C506575": ("VISHAY", "IHLP2525CZER6R8M01"),
+    "C134971": ("Diodes Incorporated", "SMAJ22A-13-F"),
+    "C17901": ("UNI-ROYAL", "1206W4F1000T5E"),
+    "C1588": ("Samsung Electro-Mechanics", "CL10B102KB8NNNC"),
     "C167221": ("cjiang (Changjiang Microelectronics Tech)", "FXL0630-6R8-M"),
     "C6890985": ("TI", "LMR51450SDRRR"),
 }

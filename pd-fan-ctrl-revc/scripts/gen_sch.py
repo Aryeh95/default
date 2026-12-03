@@ -49,7 +49,7 @@ PIN_LEN = 2.54
 SYMBOL = {}
 
 C1X, C2X, C3X, C4X = 20, 175, 335, 485
-MCU = [("MCU: Seeed XIAO ESP32-C6 in two SMD 1x7 sockets, turned 180 deg (J7 pin k = XIAO pin 7+k, J8 pin k = XIAO pin 8-k)",
+MCU = [("MCU: Seeed XIAO ESP32-C6 in two through-hole 1x7 sockets, turned 180 deg (J7 pin k = XIAO pin 7+k, J8 pin k = XIAO pin 8-k)",
         C3X, 190, [["J7", "J8"], ["D1", "C4"], ["R5", "R6"]])]
 SECTIONS = [
     ("USB-C input: CH224A requests 15 V (56k on CFG1); firmware can ask for 20 V over I2C", C1X, 30,
@@ -61,9 +61,9 @@ SECTIONS = [
     ("12 V converter B (FAN2)", C2X, 150, [["U3", "L3"], ["C31", "C32", "C33", "C35", "C36", "C37"], ["R31", "C34", "R32", "R33", "R34"]]),
     ("12 V converter C (FAN3)", C2X, 270, [["U4", "L4"], ["C41", "C42", "C43", "C45", "C46", "C47"], ["R41", "C44", "R42", "R43", "R44"]]),
     ("5 V converter: LMR51450, EN tied to VIN (always on)", C3X, 30, [["U5", "L5"], ["C51", "C52", "C53", "C55", "C56", "C57"], ["R51", "C54", "R52", "R53", "R54"]]),
-    ("Fan PWM (open collector, 1k pull-up to 5 V) and tach inputs", C4X, 30,
-     [["Q3"], ["R7", "R8", "R9"], ["R61", "R62", "R63", "R64", "R65", "R66"]]),
-    ("Connectors", C4X, 175, [["J2"], ["J3"], ["J4"], ["J5"], ["J6"]]),
+    ("Fan PWM (open collector, 1k pull-up to 5 V) and tach inputs (1 nF filters)", C4X, 30,
+     [["Q3"], ["R7", "R8", "R9"], ["R61", "R62", "R63", "R64", "R65", "R66"], ["C61", "C62", "C63"]]),
+    ("Connectors", C4X, 175, [["J2"], ["J3"], ["J4"], ["J5", "C9"], ["J6", "C10"]]),
 ] + MCU + [("I2C pull-ups", C4X, 330, [["R14", "R15"]])]
 
 

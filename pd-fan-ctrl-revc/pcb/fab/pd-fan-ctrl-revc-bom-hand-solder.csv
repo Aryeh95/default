@@ -7,4 +7,4 @@ J4,1,Molex 47053-1000,FanPinHeader_1x04_P2.54mm_Vertical,C240840
 J7,1,"1x7 female header 2.54mm (through-hole, hand soldered)",PinSocket_1x07_P2.54mm_Vertical,
 J8,1,"1x7 female header 2.54mm (through-hole, hand soldered)",PinSocket_1x07_P2.54mm_Vertical,
 (XIAO),1,"Seeed XIAO ESP32-C6, bare (no headers fitted)",plugs into J7/J8,
-(XIAO pins),2,"1x7 male pin header, 2.54 mm, short (about 7.5 mm overall)",solder to the XIAO,
+(XIAO pins),2,"1x7 male pin header, 2.54 mm, standard (about 11.5 mm overall) for the 8.5 mm sockets",solder to the XIAO,

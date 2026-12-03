@@ -49,12 +49,12 @@ PARTS = {
            (13.0, 9.6, -90),
            {"1": "VHV", "2": "SCL", "3": "SDA", "4": "DPDM", "5": "DPDM", "6": "CC_A", "7": "CC_B",
             "8": "VBUS_DET", "9": "CFG1", "10": "PD_PG", "11": "GND"}, "C42459160", True, "custom:CH224A"),
-    "R1": (R1206, "0R", (18.6, 8.6, 180), {"1": "VBUS", "2": "VHV"}, "C17888", True, "Device:R"),
+    "R1": (R1206, "100R", (18.6, 8.6, 180), {"1": "VBUS", "2": "VHV"}, "C17901", True, "Device:R"),   # RC filter with C1
     "C1": (C0603, "1uF 50V", (18.0, 6.4, 0), {"1": "VHV", "2": "GND"}, "C15849", True, "Device:C"),
     "R16": (R0603, "0R", (13.0, 14.9, 90), {"1": "VBUS", "2": "VBUS_DET"}, "C21189", True, "Device:R"),
     "R2": (R0603, "56k", (14.6, 14.9, 90), {"1": "GND", "2": "CFG1"}, "C23206", True, "Device:R"),
     # --- input protection, bulk capacitor, power monitor -------------------
-    "D2": (SMA, "SMAJ24A", (10.5, 20.5, -90), {"1": "VBUS", "2": "GND"}, "C19077541", True,
+    "D2": (SMA, "SMAJ22A", (10.5, 20.5, -90), {"1": "VBUS", "2": "GND"}, "C134971", True,
            "Device:D_TVS"),
     "C30": (("Capacitor_SMD", "CP_Elec_6.3x7.7"), "100uF 35V", (25.5, 5.6, 0),
             {"1": "VBUS", "2": "GND"}, "C2836437", True, "Device:C_Polarized"),
@@ -66,11 +66,11 @@ PARTS = {
     "C8": (C0603, "100nF 50V", (19.6, 18.6, 0), {"1": "+3V3", "2": "GND"}, C100N, True, "Device:C"),
     # --- input voltage sense (VIN, after the shunt) -------------------------
     "R11": (R0603, "100k", (56.0, 22.6, 0), {"1": "VIN", "2": "VSENSE"}, R100K, True, "Device:R"),
-    "R12": (R0603, "15k", (59.0, 22.6, 0), {"1": "GND", "2": "VSENSE"}, "C22809", True, "Device:R"),
+    "R12": (R0603, "10k", (59.0, 22.6, 0), {"1": "GND", "2": "VSENSE"}, R10K, True, "Device:R"),   # 20 V -> 1.82 V
     "C7": (C0603, "100nF 50V", (62.0, 22.6, 0), {"1": "GND", "2": "VSENSE"}, C100N, True, "Device:C"),
     # --- fan enable: XIAO D1 high = 12 V converters on; pulled low by default ---
-    "R5": (R0603, "10k", (65.8, 22.6, 0), {"1": "FAN_EN", "2": "BUCK_EN"}, R10K, True, "Device:R"),
-    "R6": (R0603, "100k", (65.8, 24.4, 0), {"1": "GND", "2": "BUCK_EN"}, R100K, True, "Device:R"),
+    "R5": (R0603, "10k", (65.0, 22.6, 0), {"1": "FAN_EN", "2": "BUCK_EN"}, R10K, True, "Device:R"),
+    "R6": (R0603, "100k", (65.0, 24.4, 0), {"1": "GND", "2": "BUCK_EN"}, R100K, True, "Device:R"),
     # --- fan PWM: open collector with a 1 k pull-up to +5 V -----------------
     "Q3": (SOT23, "MMBT3904", (23.8, 45.6, 0), {"1": "Q3_B", "2": "GND", "3": "FAN_PWM"}, "C20526",
            True, "custom:NPN_BEC"),
@@ -86,6 +86,9 @@ PARTS = {
            "custom:Header_I2C"),
     "J6": (HDR4, "UART", (69.5, 21.5, 0), {"1": "GND", "2": "+5V", "3": "UART_RX", "4": "UART_TX"}, "",
            False, "custom:Header_UART"),
+    # local decoupling at the off-board headers (sensors on a cable)
+    "C9": (C0603, "100nF 50V", (64.8, 10.3, 90), {"1": "+3V3", "2": "GND"}, C100N, True, "Device:C"),
+    "C10": (C1206, "22uF 25V", (70.0, 33.5, 90), {"1": "+5V", "2": "GND"}, C22U, True, "Device:C"),
     "R14": (R0603, "4.7k", (16.0, 19.8, 0), {"1": "+3V3", "2": "SDA"}, R4K7, True, "Device:R"),
     "R15": (R0603, "4.7k", (16.0, 21.6, 0), {"1": "+3V3", "2": "SCL"}, R4K7, True, "Device:R"),
     # --- test pad for the charger voltage ---------------------------------
@@ -160,6 +163,9 @@ for _i, (_c, _tach) in enumerate((("A", "TACH1"), ("B", "TACH2"), ("C", "TACH3")
                               {"1": "GND", "2": CELLS[_c][3], "3": "FAN_" + _tach, "4": "FAN_PWM"},
                               "C240840", False, "custom:Fan_4pin")
     # tach: 10 k pull-up at the header side, 10 k in series to the GPIO
+    # 1 nF with the 10 k pull-up: about 10 us, filters PWM pickup on long fan cables
+    PARTS["C%d" % (61 + _i)] = (C0603, "1nF 50V", (_x0 + 7.0, 45.6, 90),
+                                {"1": "FAN_" + _tach, "2": "GND"}, "C1588", True, "Device:C")
     PARTS["R%d" % (61 + 2 * _i)] = (R0603, "10k", (_x0 + 8.6, 45.6, -90),
                                     {"1": "+3V3", "2": "FAN_" + _tach}, R10K, True, "Device:R")
     PARTS["R%d" % (62 + 2 * _i)] = (R0603, "10k", (_x0 + 10.2, 45.6, -90),

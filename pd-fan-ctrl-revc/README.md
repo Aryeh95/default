@@ -7,8 +7,8 @@ through-hole sockets, and replaces the power stage.
 ![Board render](pcb/docs/board-3d.png)
 
 **Status: designed and rule-checked, not built.** KiCad DRC: 0 errors, 0 warnings, 0 unconnected
-items. The schematic, PCB and `scripts/design.py` netlists match (52 nets / 261 pins). The board
-is 72 × 56 mm, 4-layer (signals on top and bottom, two solid inner ground planes). The case in `case/` is still the rev B case and does not fit yet.
+items. The schematic, PCB and `scripts/design.py` netlists match (52 nets / 271 pins). The board
+is 72 × 56 mm, 2-layer. The case in `case/` is still the rev B case and does not fit yet.
 
 ## Changes from rev B
 
@@ -21,9 +21,11 @@ is 72 × 56 mm, 4-layer (signals on top and bottom, two solid inner ground plane
 | Fan PWM line | No pull-up: fans hunted at 100 % with 5–7 fans | **1 kΩ pull-up to 5 V** (about 3.5 V or more even with 10 fans) |
 | Power reading | — | **INA226 + 10 mΩ shunt**: board current, voltage and power in Home Assistant |
 | 5 V | 5.18 V | **5.01 V** (100 k over 18 k + 1 k), under the 5.25 V limit for a fan PWM line |
-| Input | Ceramics only | 24 V TVS diode, 100 µF electrolytic (its ESR damps plug-in ringing), and a 1.5 mm bottom-layer path from USB-C to the shunt |
+| Input | Ceramics only | SMAJ22A TVS diode, 100 µF electrolytic (its ESR damps plug-in ringing), 100 Ω + 1 µF filter on the CH224A supply, and a 1.5 mm bottom-layer path from USB-C to the shunt |
+| Input voltage sense | 100 k / 15 k | 100 k / 10 k: 20 V reads 1.82 V, inside every XIAO's ADC range (the C3's ends at about 2.5 V) |
+| Tach inputs | 10 k pull-up and 10 k series | Plus 1 nF to ground on each, against PWM pickup on long fan cables |
+| Headers | — | Per-pin labels (G/12/T/P, G/3V3/SDA/SCL, G/5V/RX/TX); 100 nF at the I2C header and 22 µF at the UART header for sensors on a cable |
 | 20 V | Optional | Firmware asks for 20 V by default (10 fans need about 60 W) |
-| Layers | 2 | **4**: In1 and In2 are solid ground planes (quieter converters, better heat spreading) |
 | XIAO | USB end at the board edge | Turned round: **antenna end at the board edge**, USB port facing in |
 
 Each 12 V converter carries up to 4 fans (about 1.8 A) of its 5 A rating. All converters start off:
@@ -44,7 +46,7 @@ then update over the air.
 
 Everything JLCPCB fits is a Basic part except these eight Extended types (about $3 each in fees):
 USB-C socket, CH224A, LMR51450 (×4), FXL0630 inductor (×4), INA226, 10 mΩ shunt, the 100 µF
-bulk capacitor and the SMAJ24A TVS diode. All were in stock when checked.
+bulk capacitor and the SMAJ22A TVS diode. All were in stock when checked.
 
 You solder these yourself, to keep the order under JLCPCB's $59 cheap-shipping limit:
 
@@ -57,12 +59,7 @@ Tip: also set the assembly quantity to 2 of the 5 boards if the total is still o
 
 Same as rev B, from `pcb/fab/`:
 
-1. Gerbers: `pd-fan-ctrl-revc-gerbers.zip`. Set **Layers: 4**, 1.6 mm, default stackup; the layer
-   order is F_Cu (.gtl), In1_Cu (.g1), In2_Cu (.g2), B_Cu (.gbl). JLCPCB's "4-Layer PCB $5" coupon
-   brings the board cost close to a 2-layer order.
-
-   A 2-layer version (same routing, no inner planes, DRC clean) is in
-   `pcb/fab-2layer/pd-fan-ctrl-revc-2layer-gerbers.zip`; it uses the same BOM and CPL.
+1. Gerbers: `pd-fan-ctrl-revc-gerbers.zip` (2 layers, 1.6 mm).
 2. PCB Assembly, Economic, top side, with a matching BOM and CPL:
    - `*-bom-jlcpcb.csv` + `*-cpl-jlcpcb.csv`: you solder the three fan headers, or
    - `*-bom-jlcpcb-fanhdr-C19795120.csv` + matching CPL: JLCPCB fits them.
@@ -79,7 +76,11 @@ Seeed Fusion files (`*-bom-seeed*.csv`, `*-cpl-seeed*.csv`) are generated as for
 - Fan 3 RPM, "Fan 3 Fitted" and "Fan 3 Problem".
 - Board Current, Board Power and Board Voltage (INA226).
 - Chip Temperature (the ESP32's own sensor).
-- Request 20 V on by default.
+- Request 20 V on by default. On a charger without 20 V it gives up after 3 tries (and starts the
+  fans without waiting) instead of asking again every 10 s.
+- "Charger Near Limit": on when the board draws over 90 % of what the charger offers.
+- Max Fan PWM defaults to 100 % (rev C has the PWM pull-up rev B lacked).
+- Input voltage multiplier 11.0 for the new 100 k / 10 k divider.
 
 The same board files (`esphome/boards/`) cover the XIAO ESP32-C6, C5, C3, S3 and S3 Plus.
 
@@ -90,6 +91,8 @@ The same board files (`esphome/boards/`) cover the XIAO ESP32-C6, C5, C3, S3 and
 - Each 12 V converter's temperature with its header fully loaded.
 - That the CH224A and INA226 both answer on I2C (0x22/0x23 and 0x40; the boot log's scan shows them).
 - Fan PWM line (pin 4) at 100 % with all fans: should be about 3.5 V or more.
+- Board Current/Power against a USB-C meter: the shunt now has Kelvin connections, so they should
+  agree within a few percent.
 
 ## Regenerating
 

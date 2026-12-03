@@ -53,11 +53,10 @@ output:
     pin: ${pin_d2}
     frequency: 25000 Hz
     inverted: true          # Q3 pulls the fan PWM line low when the pin is high
-    # Highest PWM level actually sent; "Max Fan PWM" below adjusts it. Rev B has no
-    # pull-up on the fan PWM line, so at a true 100 % the line just sits at the fans'
-    # own weak pull-up level (about 2.7 V with 5-7 fans) and some fans hunt. Keeping a
-    # short pulse avoids that. Set it to 100 % once a pull-up resistor is fitted.
-    max_power: 0.95
+    # Highest PWM level actually sent; "Max Fan PWM" below adjusts it. Rev C has a 1 k
+    # pull-up on the fan PWM line (rev B's fans hunted at 100 % without one), so the
+    # default is a true 100 %.
+    max_power: 1.0
 
 switch:
   - platform: gpio
@@ -93,7 +92,9 @@ switch:
   # 60 W, so rev C turns this on by default. The board is rated for it (converters to
   # 36 V, TVS 24 V, capacitors 35 V and up).
   # The CH224A goes back to 15 V whenever power is removed; while this switch is on the
-  # firmware re-sends the request at boot and whenever the input is still below 17.5 V.
+  # firmware re-sends the request at boot and while the input is still below 17.5 V, up
+  # to 3 times. A charger without 20 V (30-45 W) then stays at 15 V without being asked
+  # again every 10 s; the count starts over on a replug or when this switch is turned on.
   - platform: template
     id: request_20v
     name: "Request 20 V"
@@ -102,13 +103,18 @@ switch:
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
     turn_on_action:
-      - lambda: 'if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);'
+      - lambda: |-
+          id(pd20_tries) = 1;
+          if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);
     turn_off_action:
       - lambda: 'if (!id(ch224_22).write_byte(0x0A, 3)) id(ch224_23).write_byte(0x0A, 3);'
     on_state:
       - lambda: 'global_preferences->sync();'   # save now, so it survives a power cut
 
 globals:
+  - id: pd20_tries          # 20 V requests sent since the last replug (gives up after 3)
+    type: int
+    initial_value: '0'
   - id: duty                # PWM level currently applied to the fans, 0..1
     type: float
     initial_value: '0'
@@ -159,9 +165,10 @@ script:
                         # with "Request 20 V" on, start the fans only once 20 V has
                         # arrived: the board always powers up at 15 V, where the
                         # charger allows 3 A, too little for many fans starting at once
+                        # (skipped once the charger has turned 20 V down 3 times)
                         - if:
                             condition:
-                              switch.is_on: request_20v
+                              lambda: 'return id(request_20v).state && id(pd20_tries) < 3;'
                             then:
                               - wait_until:
                                   condition:
@@ -255,7 +262,7 @@ sensor:
     update_interval: 2s
     accuracy_decimals: 1
     filters:
-      - multiply: 7.667     # (100k + 15k) / 15k
+      - multiply: 11.0      # (100k + 10k) / 10k: 20 V reads 1.82 V at the pin
       - sliding_window_moving_average:
           window_size: 3
           send_every: 1
@@ -347,6 +354,22 @@ binary_sensor:
     trigger_on_initial_state: true
     on_state:
       - script.execute: apply_fan
+    on_release:
+      - lambda: 'id(pd20_tries) = 0;'   # charger unplugged: try 20 V again next time
+
+  # The board is drawing more than 90 % of what the charger offers. With many fans on a
+  # 15 V charger, lower the fan speed or "Max Fan PWM", or use a 20 V (65 W+) charger.
+  - platform: template
+    name: "Charger Near Limit"
+    device_class: problem
+    entity_category: diagnostic
+    lambda: |-
+      if (!id(board_power).has_state() || !id(charger_max_current).has_state() || !id(vbus).has_state())
+        return false;
+      float limit = id(charger_max_current).state * id(vbus).state;
+      return limit > 1.0f && id(board_power).state > 0.9f * limit;
+    filters:
+      - delayed_on: 10s
 
   # What the hardware is actually doing. "Purifier Fan" stays on as the user's request
   # (so the fans resume when the charger recovers); this shows whether the 12 V rail is on.
@@ -394,9 +417,11 @@ interval:
     then:
       - if:
           condition:
-            lambda: 'return id(request_20v).state && id(vbus).has_state() && id(vbus).state < 17.5;'
+            lambda: 'return id(request_20v).state && id(pd20_tries) < 3 && id(vbus).has_state() && id(vbus).state < 17.5;'
           then:
-            - lambda: 'if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);'
+            - lambda: |-
+                id(pd20_tries) += 1;
+                if (!id(ch224_22).write_byte(0x0A, 4)) id(ch224_23).write_byte(0x0A, 4);
 
   - interval: 60s
     then:
@@ -413,7 +438,7 @@ number:
     min_value: 50
     max_value: 100
     step: 1
-    initial_value: 95
+    initial_value: 100
     optimistic: true
     restore_value: true
     on_value:

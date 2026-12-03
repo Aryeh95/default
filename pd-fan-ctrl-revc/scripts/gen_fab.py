@@ -39,7 +39,7 @@ def main():
     shutil.rmtree(FAB, ignore_errors=True)
     os.makedirs(GERB)
     run("kicad-cli", "pcb", "export", "gerbers", "-o", GERB + "/",
-        "--layers", "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts",
+        "--layers", "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts",
         "--subtract-soldermask", "--no-x2", "--no-netlist", PCB)
     run("kicad-cli", "pcb", "export", "drill", "-o", GERB + "/", "--format", "excellon",
         "--excellon-units", "mm", "--excellon-separate-th", "--excellon-zeros-format", "decimal", PCB)
@@ -145,7 +145,7 @@ def main():
             if not smt and not ref.startswith("TP"):
                 w.writerow([ref, 1, value, fpid[1], lcsc])
         w.writerow(["(XIAO)", 1, "Seeed XIAO ESP32-C6, bare (no headers fitted)", "plugs into J7/J8", ""])
-        w.writerow(["(XIAO pins)", 2, "1x7 male pin header, 2.54 mm, short (about 7.5 mm overall)",
+        w.writerow(["(XIAO pins)", 2, "1x7 male pin header, 2.54 mm, standard (about 11.5 mm overall) for the 8.5 mm sockets",
                     "solder to the XIAO", ""])
 
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)

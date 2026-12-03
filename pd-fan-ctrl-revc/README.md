@@ -41,15 +41,13 @@ then update over the air.
 
 ## Parts
 
-Everything JLCPCB fits is a Basic part except these seven Extended types (about $3 each in fees):
-USB-C socket, CH224A, LMR51450 (×4), IHLP-2525 inductor (×4), INA226, 10 mΩ shunt and the 100 µF
-bulk capacitor. All were in stock when checked.
+Everything JLCPCB fits is a Basic part except these eight Extended types (about $3 each in fees):
+USB-C socket, CH224A, LMR51450 (×4), IHLP-2525 inductor (×4), INA226, 10 mΩ shunt, the 100 µF
+bulk capacitor and the SMAJ24A TVS diode. All were in stock when checked.
 
 You solder these yourself, to keep the order under JLCPCB's $59 cheap-shipping limit:
 
 - J7, J8: 1×7 2.54 mm female headers (through-hole) for the XIAO.
-- D2: SMAJ24A TVS diode (SMA). JLCPCB has no Basic 24 V TVS diode, and it would be one more fee.
-  The board works without it; it clamps spikes when a charger is plugged in.
 - J2–J4 fan headers, J5/J6 pin headers.
 
 Tip: also set the assembly quantity to 2 of the 5 boards if the total is still over $59.
@@ -63,9 +61,8 @@ Same as rev B, from `pcb/fab/`:
    - `*-bom-jlcpcb.csv` + `*-cpl-jlcpcb.csv`: you solder the three fan headers, or
    - `*-bom-jlcpcb-fanhdr-C19795120.csv` + matching CPL: JLCPCB fits them.
 3. In the placement preview, check pin 1 of U1 (CH224A), U2–U5 (LMR51450), U6 (INA226), Q3, D1
-   and C30 (polarity) against `pcb/fab/pd-fan-ctrl-revc-assembly-top.pdf`. All of them were checked
+   D2 and C30 (polarity) against `pcb/fab/pd-fan-ctrl-revc-assembly-top.pdf`. All of them were checked
    in JLCPCB's viewer and were correct.
-4. When fitting D2 yourself: its stripe (cathode) goes to the top end, towards J1, as on the silkscreen.
 
 Seeed Fusion files (`*-bom-seeed*.csv`, `*-cpl-seeed*.csv`) are generated as for rev B.
 

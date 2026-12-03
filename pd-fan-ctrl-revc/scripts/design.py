@@ -54,8 +54,8 @@ PARTS = {
     "R16": (R0603, "0R", (13.0, 14.9, 90), {"1": "VBUS", "2": "VBUS_DET"}, "C21189", True, "Device:R"),
     "R2": (R0603, "56k", (14.6, 14.9, 90), {"1": "GND", "2": "CFG1"}, "C23206", True, "Device:R"),
     # --- input protection, bulk capacitor, power monitor -------------------
-    "D2": (SMA, "SMAJ24A", (10.5, 20.5, -90), {"1": "VBUS", "2": "GND"}, "C19077541", False,
-           "Device:D_TVS"),   # hand-soldered: no Basic 24 V TVS at JLCPCB
+    "D2": (SMA, "SMAJ24A", (10.5, 20.5, -90), {"1": "VBUS", "2": "GND"}, "C19077541", True,
+           "Device:D_TVS"),
     "C30": (("Capacitor_SMD", "CP_Elec_6.3x7.7"), "100uF 35V", (25.5, 5.6, 0),
             {"1": "VBUS", "2": "GND"}, "C2836437", True, "Device:C_Polarized"),
     "RS1": (R1206, "10mR 1W", (24.8, 13.5, -90), {"1": "VBUS", "2": "VIN"}, "C105362", True,

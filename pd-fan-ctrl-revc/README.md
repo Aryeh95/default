@@ -7,7 +7,7 @@ sockets, and replaces the power stage.
 ![Board render](pcb/docs/board-3d.png)
 
 **Status: designed and rule-checked, not built.** KiCad DRC: 0 errors, 0 warnings, 0 unconnected
-items. The schematic, PCB and `scripts/design.py` netlists match (51 nets / 259 pins). The board
+items. The schematic, PCB and `scripts/design.py` netlists match (52 nets / 261 pins). The board
 is 72 × 56 mm, 2-layer. The case in `case/` is still the rev B case and does not fit yet.
 
 ## Changes from rev B
@@ -20,7 +20,8 @@ is 72 × 56 mm, 2-layer. The case in `case/` is still the rev B case and does no
 | Fan headers | 2, RPM on 2 | **3, RPM on all 3** (D8, D9, D10) |
 | Fan PWM line | No pull-up: fans hunted at 100 % with 5–7 fans | **1 kΩ pull-up to 5 V** (about 3.5 V or more even with 10 fans) |
 | Power reading | — | **INA226 + 10 mΩ shunt**: board current, voltage and power in Home Assistant |
-| Input | Ceramics only | 24 V TVS diode and a 100 µF bulk capacitor added |
+| 5 V | 5.18 V | **5.01 V** (100 k over 18 k + 1 k), under the 5.25 V limit for a fan PWM line |
+| Input | Ceramics only | 24 V TVS diode, 100 µF electrolytic (its ESR damps plug-in ringing), and a 1.5 mm bottom-layer path from USB-C to the shunt |
 | 20 V | Optional | Firmware asks for 20 V by default (10 fans need about 60 W) |
 | XIAO | USB end at the board edge | Turned round: **antenna end at the board edge**, USB port facing in |
 
@@ -71,7 +72,7 @@ The same board files (`esphome/boards/`) cover the XIAO ESP32-C6, C5, C3, S3 and
 
 ## Things to check on the first board
 
-- Rails before fitting the XIAO: about 5.24 V on the UART header; VBUS at TP1. The 12 V rails stay off
+- Rails before fitting the XIAO: about 5.0 V on the UART header; VBUS at TP1. The 12 V rails stay off
   until the firmware enables them, then read about 12.0 V on each header.
 - Each 12 V converter's temperature with its header fully loaded.
 - That the CH224A and INA226 both answer on I2C (0x22/0x23 and 0x40; the boot log's scan shows them).

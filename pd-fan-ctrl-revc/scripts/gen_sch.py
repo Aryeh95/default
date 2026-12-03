@@ -60,7 +60,7 @@ SECTIONS = [
     ("12 V converter A (FAN1): LMR51450, EN from the XIAO", C2X, 30, [["U2", "L2"], ["C21", "C22", "C23", "C25", "C26", "C27"], ["R21", "C24", "R22", "R23", "R24"]]),
     ("12 V converter B (FAN2)", C2X, 150, [["U3", "L3"], ["C31", "C32", "C33", "C35", "C36", "C37"], ["R31", "C34", "R32", "R33", "R34"]]),
     ("12 V converter C (FAN3)", C2X, 270, [["U4", "L4"], ["C41", "C42", "C43", "C45", "C46", "C47"], ["R41", "C44", "R42", "R43", "R44"]]),
-    ("5 V converter: LMR51450, EN tied to VIN (always on)", C3X, 30, [["U5", "L5"], ["C51", "C52", "C53", "C55", "C56", "C57"], ["R51", "C54", "R52", "R53"]]),
+    ("5 V converter: LMR51450, EN tied to VIN (always on)", C3X, 30, [["U5", "L5"], ["C51", "C52", "C53", "C55", "C56", "C57"], ["R51", "C54", "R52", "R53", "R54"]]),
     ("Fan PWM (open collector, 1k pull-up to 5 V) and tach inputs", C4X, 30,
      [["Q3"], ["R7", "R8", "R9"], ["R61", "R62", "R63", "R64", "R65", "R66"]]),
     ("Connectors", C4X, 175, [["J2"], ["J3"], ["J4"], ["J5"], ["J6"]]),

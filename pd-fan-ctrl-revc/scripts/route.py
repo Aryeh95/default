@@ -334,6 +334,13 @@ def manual(r):
     r.add_track("VBUS", T, [(7.29, 11.55), (8.9, 11.55)], 0.5, g)
     r.add_via("VBUS", 8.9, 11.55, 0.9, 0.5, g)
     r.add_track("VBUS", B, [(8.9, 11.55), (8.9, 17.4)], 0.8, g)
+    # low-resistance input path on the bottom layer: J1 straight across to the shunt
+    r.add_track("VBUS", B, [(8.9, 11.55), (23.4, 11.55)], 1.5, g)
+    r.add_via("VBUS", 23.4, 11.55, 1.0, 0.5, g)
+    r.add_via("VBUS", 23.4, 12.65, 1.0, 0.5, g)
+    r.add_track("VBUS", B, [(23.4, 11.55), (23.4, 12.65)], 1.5, g)
+    r.add_track("VBUS", T, [(23.4, 11.55), (24.8, 11.55), (24.8, 12.04)], 1.0, g)
+    r.add_track("VBUS", T, [(23.4, 12.65), (24.4, 12.65)], 1.0, g)
     r.add_track("CC_A", T, [(7.29, 12.75), (11.0, 12.75)], 0.2)
     g = r.add_track("CC_B", T, [(7.29, 15.75), (10.4, 15.75)], 0.2)
     r.add_via("CC_B", 10.4, 15.75, 0.6, 0.3, g)

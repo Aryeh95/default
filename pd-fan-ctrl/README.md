@@ -41,10 +41,24 @@ the first board:
 
 **Known issue: no pull-up on the fan PWM line.** At a true 100 % the board leaves the PWM line
 to the fans' own pull-ups; with 5–7 fans it only reached about 2.7 V and the fans hunted up and
-down. The firmware's "Max Fan PWM" setting (default 95 %) keeps a short pulse on the line, which
+down. Measured at the 5th fan of a chain: 2.65 V with 5 fans, steady; adding a 6th fan pulled it
+down, and the fans slowed each time it reached about 2.5 V, their switching point. The firmware's "Max Fan PWM" setting (default 95 %) keeps a short pulse on the line, which
 fixes it. Hardware fix: a 4.7 kΩ resistor from fan-header pin 4 to +5 V (for example the UART
 header's 5V pin); then set Max Fan PWM to 100 %. The next revision should add this resistor on
 the board.
+
+**Fan power, measured.** Arctic P14 Pro PST at 100 %, board input from the charger: 1 fan 5 W,
+2 fans 11 W, 3 fans 17 W, so about **6 W per fan** at the input, or about 0.45 A per fan at 12 V
+(more than the fan's 0.35 A rating).
+
+| Fans at 100 % | Charger input | 12 V current | Rev B |
+|---|---|---|---|
+| 5 | ~30 W | ~2.3 A | Fine |
+| 6 | ~36 W | ~2.7 A | At the 12 V converter's 3 A limit |
+| 7 | ~42 W | ~3.2 A | Over the 12 V converter's rating; also ~2.8 A of a charger's 3 A at 15 V |
+
+So rev B is good for **5 fans at full speed**. For 6–7, turn on "Request 20 V" and run below
+100 % (85–90 % speed draws noticeably less).
 
 Still to check: 12 V converter temperature with 7 fans at 100 %, and Wi-Fi signal compared with a
 bare XIAO. Measure the 5 V and 12 V rails on any new board before connecting fans or plugging in
@@ -56,6 +70,29 @@ The board passes KiCad DRC with 0 violations and 0 unconnected items, and the sc
 A version with an ESP32-C6-MINI-1 module soldered to the board was also designed and then set
 aside, because JLCPCB only fits that module with Standard PCBA. Its design and generated files are
 in the git history.
+
+## Rev C plan (not designed yet)
+
+Goal: 10 fans with real headroom. At the measured 6 W per fan that is about 60 W from the
+charger and 4.5 A at 12 V running, more while the fans start.
+
+- **Fan PWM pull-up:** 4.7 kΩ to +5 V on the board (the rev B issue above).
+- **12 V supply:** two 12 V converters, each rated 5–6 A with at least 28 V input (for example the
+  TI TPS56637 or Silergy SY8205; check JLCPCB stock first), each feeding two fan headers. About
+  2.3 A each with 10 fans. Thermal vias and copper under each, adjustable soft-start.
+- **Input:** 20 V by default (CH224A setting resistor), falling back to 15 V with the fan speed
+  capped if the charger can't supply 20 V. 60 W needs a 65 W or larger charger; a 100 W charger
+  with a 5 A cable leaves about 40 % to spare. Add a 100–220 µF bulk capacitor and a TVS diode on
+  the input.
+- **Four fan headers**, up to 3 fans per chain: under about 1.4 A per header and less ground drop
+  along each daisy chain. Copper pours for 12 V and ground, possibly 2 oz copper.
+- **Diagnostics:** current and power sensing on the 12 V rail (for example an INA226 on the I2C
+  bus) and a temperature sensor next to the converters, so the firmware can report watts and cut
+  the speed if they overheat.
+- **Optional:** fuses per header, two separate speed channels, the XIAO turned so its antenna is
+  at the board edge, RC filters on the RPM inputs.
+
+The board will probably grow beyond 52 × 46 mm, and the case with it.
 
 ## Changes from rev A
 

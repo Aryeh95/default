@@ -39,6 +39,13 @@ the first board:
 | Fans | Two 120 mm fans at 100 %, RPM read on both headers (3,162 RPM on a 3,150 RPM-rated fan); 8 W from the charger |
 | OTA update | Works from the ESPHome Device Builder |
 
+**Known issue: no pull-up on the fan PWM line.** At a true 100 % the board leaves the PWM line
+to the fans' own pull-ups; with 5–7 fans it only reached about 2.7 V and the fans hunted up and
+down. The firmware's "Max Fan PWM" setting (default 95 %) keeps a short pulse on the line, which
+fixes it. Hardware fix: a 4.7 kΩ resistor from fan-header pin 4 to +5 V (for example the UART
+header's 5V pin); then set Max Fan PWM to 100 %. The next revision should add this resistor on
+the board.
+
 Still to check: 12 V converter temperature with 7 fans at 100 %, and Wi-Fi signal compared with a
 bare XIAO. Measure the 5 V and 12 V rails on any new board before connecting fans or plugging in
 the XIAO (see [the first-board checks](#things-to-check-on-the-first-board)).

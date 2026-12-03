@@ -52,6 +52,11 @@ output:
     pin: ${pin_d2}
     frequency: 25000 Hz
     inverted: true          # Q3 pulls the fan PWM line low when the pin is high
+    # Highest PWM level actually sent; "Max Fan PWM" below adjusts it. Rev B has no
+    # pull-up on the fan PWM line, so at a true 100 % the line just sits at the fans'
+    # own weak pull-up level (about 2.7 V with 5-7 fans) and some fans hunt. Keeping a
+    # short pulse avoids that. Set it to 100 % once a pull-up resistor is fitted.
+    max_power: 0.95
 
 switch:
   - platform: gpio
@@ -343,6 +348,25 @@ interval:
     then:
       - lambda: |-
           if (id(fan_power).state) id(filter_minutes) += 1.0f;
+
+number:
+  - platform: template
+    id: max_fan_pwm
+    name: "Max Fan PWM"
+    icon: "mdi:fan-chevron-up"
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 50
+    max_value: 100
+    step: 1
+    initial_value: 95
+    optimistic: true
+    restore_value: true
+    on_value:
+      - lambda: |-
+          id(fan_pwm).set_max_power(x / 100.0f);
+          id(fan_pwm).set_level(id(duty));   // apply straight away
+          global_preferences->sync();         // save now, so it survives a power cut
 
 button:
   - platform: template

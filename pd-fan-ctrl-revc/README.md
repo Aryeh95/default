@@ -60,6 +60,9 @@ Same as rev B, from `pcb/fab/`:
 1. Gerbers: `pd-fan-ctrl-revc-gerbers.zip`. Set **Layers: 4**, 1.6 mm, default stackup; the layer
    order is F_Cu (.gtl), In1_Cu (.g1), In2_Cu (.g2), B_Cu (.gbl). JLCPCB's "4-Layer PCB $5" coupon
    brings the board cost close to a 2-layer order.
+
+   A 2-layer version (same routing, no inner planes, DRC clean) is in
+   `pcb/fab-2layer/pd-fan-ctrl-revc-2layer-gerbers.zip`; it uses the same BOM and CPL.
 2. PCB Assembly, Economic, top side, with a matching BOM and CPL:
    - `*-bom-jlcpcb.csv` + `*-cpl-jlcpcb.csv`: you solder the three fan headers, or
    - `*-bom-jlcpcb-fanhdr-C19795120.csv` + matching CPL: JLCPCB fits them.

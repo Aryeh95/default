@@ -144,7 +144,7 @@ def main():
         for ref, (fpid, value, _pos, _nets, lcsc, smt, _sym) in D.PARTS.items():
             if not smt and not ref.startswith("TP"):
                 w.writerow([ref, 1, value, fpid[1], lcsc])
-        w.writerow(["(XIAO)", 1, "Seeed XIAO ESP32-C6, bare (no headers fitted)", "plugs into J6/J7", ""])
+        w.writerow(["(XIAO)", 1, "Seeed XIAO ESP32-C6, bare (no headers fitted)", "plugs into J7/J8", ""])
         w.writerow(["(XIAO pins)", 2, "1x7 male pin header, 2.54 mm, short (about 7.5 mm overall)",
                     "solder to the XIAO", ""])
 

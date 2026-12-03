@@ -27,6 +27,7 @@ WSON12 = ("Package_SON", "WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm")
 IHLP = ("Inductor_SMD", "L_Vishay_IHLP-2525")
 SMA = ("Diode_SMD", "D_SMA")
 HDR4 = ("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical")
+SOCK7 = ("Connector_PinSocket_2.54mm", "PinSocket_1x07_P2.54mm_Vertical")
 FAN4 = ("Connector", "FanPinHeader_1x04_P2.54mm_Vertical")
 
 BOARD_W, BOARD_H = 72.0, 56.0
@@ -53,8 +54,8 @@ PARTS = {
     "R16": (R0603, "0R", (13.0, 14.9, 90), {"1": "VBUS", "2": "VBUS_DET"}, "C21189", True, "Device:R"),
     "R2": (R0603, "56k", (14.6, 14.9, 90), {"1": "GND", "2": "CFG1"}, "C23206", True, "Device:R"),
     # --- input protection, bulk capacitor, power monitor -------------------
-    "D2": (SMA, "SMAJ24A", (10.5, 20.5, -90), {"1": "VBUS", "2": "GND"}, "C19077541", True,
-           "Device:D_TVS"),
+    "D2": (SMA, "SMAJ24A", (10.5, 20.5, -90), {"1": "VBUS", "2": "GND"}, "C19077541", False,
+           "Device:D_TVS"),   # hand-soldered: no Basic 24 V TVS at JLCPCB
     "C30": (("Capacitor_SMD", "CP_Elec_6.3x7.7"), "100uF 35V", (25.5, 5.6, 0),
             {"1": "VBUS", "2": "GND"}, "C2836437", True, "Device:C_Polarized"),
     "RS1": (R1206, "10mR 1W", (24.8, 13.5, -90), {"1": "VBUS", "2": "VIN"}, "C105362", True,
@@ -164,7 +165,7 @@ for _i, (_c, _tach) in enumerate((("A", "TACH1"), ("B", "TACH2"), ("C", "TACH3")
     PARTS["R%d" % (62 + 2 * _i)] = (R0603, "10k", (_x0 + 10.2, 45.6, -90),
                                     {"1": _tach + "_MCU", "2": "FAN_" + _tach}, R10K, True, "Device:R")
 
-# --- XIAO ESP32-C6 in two SMD 1x7 sockets, turned so its antenna end is at the top edge ---
+# --- XIAO ESP32-C6 in two through-hole 1x7 sockets, turned so its antenna end is at the top edge ---
 # XIAO pin -> net
 XIAO_NETS = {1: "VSENSE", 2: "FAN_EN", 3: "PWM_MCU", 4: "PD_PG", 5: "SDA", 6: "SCL", 7: "UART_TX",
              8: "UART_RX", 9: "TACH1_MCU", 10: "TACH2_MCU", 11: "TACH3_MCU", 12: "+3V3", 13: "GND",
@@ -173,12 +174,12 @@ XIAO_X, XIAO_Y = 53.5, 11.5
 # Rotated 180 degrees (USB end down): the left socket holds XIAO pins 8..14 top to bottom,
 # the right socket pins 7..1. Socket pin 1 is at the top.
 PARTS.update({
-    "J7": (("custom", "SOCKET_1x7_SMD"), "1x7 female header SMD 5mm PM2.54-1x7PLT-H5.0-R",
-           (XIAO_X - 7.62, XIAO_Y, -90),
-           {str(k): XIAO_NETS[7 + k] for k in range(1, 8)}, "C55218891", True, "custom:Socket_1x7"),
-    "J8": (("custom", "SOCKET_1x7_SMD"), "1x7 female header SMD 5mm PM2.54-1x7PLT-H5.0-R",
-           (XIAO_X + 7.62, XIAO_Y, -90),
-           {str(k): XIAO_NETS[8 - k] for k in range(1, 8)}, "C55218891", True, "custom:Socket_1x7"),
+    "J7": (SOCK7, "1x7 female header 2.54mm (through-hole, hand soldered)",
+           (XIAO_X - 7.62, XIAO_Y - 7.62, 0),
+           {str(k): XIAO_NETS[7 + k] for k in range(1, 8)}, "", False, "custom:Socket_1x7"),
+    "J8": (SOCK7, "1x7 female header 2.54mm (through-hole, hand soldered)",
+           (XIAO_X + 7.62, XIAO_Y - 7.62, 0),
+           {str(k): XIAO_NETS[8 - k] for k in range(1, 8)}, "", False, "custom:Socket_1x7"),
 })
 # copper keep-out under the XIAO's chip antenna (x0, y0, x1, y1), now at the top edge
 ANT_KEEPOUT = (XIAO_X - 4.3, 0.0, XIAO_X + 4.3, 6.9)    # clear of the socket pads

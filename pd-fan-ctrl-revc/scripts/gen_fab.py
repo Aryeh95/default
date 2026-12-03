@@ -39,7 +39,7 @@ def main():
     shutil.rmtree(FAB, ignore_errors=True)
     os.makedirs(GERB)
     run("kicad-cli", "pcb", "export", "gerbers", "-o", GERB + "/",
-        "--layers", "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts",
+        "--layers", "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts",
         "--subtract-soldermask", "--no-x2", "--no-netlist", PCB)
     run("kicad-cli", "pcb", "export", "drill", "-o", GERB + "/", "--format", "excellon",
         "--excellon-units", "mm", "--excellon-separate-th", "--excellon-zeros-format", "decimal", PCB)

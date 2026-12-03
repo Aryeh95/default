@@ -8,7 +8,7 @@ through-hole sockets, and replaces the power stage.
 
 **Status: designed and rule-checked, not built.** KiCad DRC: 0 errors, 0 warnings, 0 unconnected
 items. The schematic, PCB and `scripts/design.py` netlists match (52 nets / 261 pins). The board
-is 72 × 56 mm, 2-layer. The case in `case/` is still the rev B case and does not fit yet.
+is 72 × 56 mm, 4-layer (signals on top and bottom, two solid inner ground planes). The case in `case/` is still the rev B case and does not fit yet.
 
 ## Changes from rev B
 
@@ -23,6 +23,7 @@ is 72 × 56 mm, 2-layer. The case in `case/` is still the rev B case and does no
 | 5 V | 5.18 V | **5.01 V** (100 k over 18 k + 1 k), under the 5.25 V limit for a fan PWM line |
 | Input | Ceramics only | 24 V TVS diode, 100 µF electrolytic (its ESR damps plug-in ringing), and a 1.5 mm bottom-layer path from USB-C to the shunt |
 | 20 V | Optional | Firmware asks for 20 V by default (10 fans need about 60 W) |
+| Layers | 2 | **4**: In1 and In2 are solid ground planes (quieter converters, better heat spreading) |
 | XIAO | USB end at the board edge | Turned round: **antenna end at the board edge**, USB port facing in |
 
 Each 12 V converter carries up to 4 fans (about 1.8 A) of its 5 A rating. All converters start off:
@@ -56,7 +57,9 @@ Tip: also set the assembly quantity to 2 of the 5 boards if the total is still o
 
 Same as rev B, from `pcb/fab/`:
 
-1. Gerbers: `pd-fan-ctrl-revc-gerbers.zip`.
+1. Gerbers: `pd-fan-ctrl-revc-gerbers.zip`. Set **Layers: 4**, 1.6 mm, default stackup; the layer
+   order is F_Cu (.gtl), In1_Cu (.g1), In2_Cu (.g2), B_Cu (.gbl). JLCPCB's "4-Layer PCB $5" coupon
+   brings the board cost close to a 2-layer order.
 2. PCB Assembly, Economic, top side, with a matching BOM and CPL:
    - `*-bom-jlcpcb.csv` + `*-cpl-jlcpcb.csv`: you solder the three fan headers, or
    - `*-bom-jlcpcb-fanhdr-C19795120.csv` + matching CPL: JLCPCB fits them.

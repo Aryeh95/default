@@ -153,7 +153,7 @@ def place():
     if os.path.exists(PCB):
         os.remove(PCB)
     board = pcbnew.NewBoard(PCB)
-    board.SetCopperLayerCount(2)
+    board.SetCopperLayerCount(4)
 
     nets = {}
 
@@ -256,7 +256,8 @@ def add_keepout(board):
     z.SetDoNotAllowPads(False)
     z.SetDoNotAllowFootprints(False)
     ls = pcbnew.LSET()
-    ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu)
+    for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        ls.AddLayer(l)
     z.SetLayerSet(ls)
     z.SetZoneName("XIAO antenna keep-out")
     o = z.Outline()
@@ -269,7 +270,8 @@ def add_keepout(board):
 def add_gnd_zones(board):
     gnd = board.FindNet("GND")
     m = 0.0
-    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+    # 4 layers: top and bottom pours plus two solid inner ground planes
+    for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(board)
         z.SetLayer(layer)
         z.SetNet(gnd)

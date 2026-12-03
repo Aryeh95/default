@@ -16,7 +16,7 @@ is 72 × 56 mm, 4-layer (signals on top and bottom, two solid inner ground plane
 |---|---|---|
 | 12 V | One TPS54302, 3 A, both headers | **Three LMR51450** (5 A synchronous buck), one per fan header |
 | 5 V | TPS54302 | A fourth LMR51450 (same part) |
-| Inductors | Two types | One type for all four: Vishay IHLP-2525 6.8 µH (soft saturation) |
+| Inductors | Two types | One type for all four: 6.8 µH FXL0630-6R8-M, 48 mΩ, 6 A saturation (molded, soft saturation), on the IHLP-2525 land pattern |
 | Fan headers | 2, RPM on 2 | **3, RPM on all 3** (D8, D9, D10) |
 | Fan PWM line | No pull-up: fans hunted at 100 % with 5–7 fans | **1 kΩ pull-up to 5 V** (about 3.5 V or more even with 10 fans) |
 | Power reading | — | **INA226 + 10 mΩ shunt**: board current, voltage and power in Home Assistant |
@@ -43,7 +43,7 @@ then update over the air.
 ## Parts
 
 Everything JLCPCB fits is a Basic part except these eight Extended types (about $3 each in fees):
-USB-C socket, CH224A, LMR51450 (×4), IHLP-2525 inductor (×4), INA226, 10 mΩ shunt, the 100 µF
+USB-C socket, CH224A, LMR51450 (×4), FXL0630 inductor (×4), INA226, 10 mΩ shunt, the 100 µF
 bulk capacitor and the SMAJ24A TVS diode. All were in stock when checked.
 
 You solder these yourself, to keep the order under JLCPCB's $59 cheap-shipping limit:

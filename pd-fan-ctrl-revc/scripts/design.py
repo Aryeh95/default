@@ -4,7 +4,7 @@ Goal: up to 10 fans (Arctic P14 Pro PST, about 6 W each from the charger) with h
 
 Changes from rev B
   - 12 V: three LMR51450 synchronous bucks (5 A each), one per fan header, instead of one
-    TPS54302 (3 A). 5 V: a fourth LMR51450. All four share one inductor type (6.8 uH IHLP-2525).
+    TPS54302 (3 A). 5 V: a fourth LMR51450. All four share one inductor type (6.8 uH FXL0630, on the IHLP-2525 land pattern).
   - Converters enabled by the XIAO (EN pull-down, so they are off until the firmware says so).
   - Fan PWM line pulled up to +5 V with 1 k (rev B left it to the fans; with 5-7 fans it
     only reached about 2.7 V and the fans hunted at 100 %). 1 k keeps it above about 3.5 V
@@ -33,7 +33,7 @@ FAN4 = ("Connector", "FanPinHeader_1x04_P2.54mm_Vertical")
 BOARD_W, BOARD_H = 72.0, 56.0
 
 # LCSC numbers used more than once
-LMR51450, L6U8 = "C6890985", "C506575"
+LMR51450, L6U8 = "C6890985", "C167221"
 C22U, C10U50, C100N, C33P = "C12891", "C13585", "C14663", "C1663"
 R100K, R10K, R1K, R4K7 = "C25803", "C25804", "C21190", "C23162"
 
@@ -130,7 +130,7 @@ def cell_parts(name):
         "U%d" % n: (WSON12, "LMR51450", at("U"),
                     {"1": sw, "2": sw, "3": sw, "4": boot, "7": fb, "8": "GND", "9": en,
                      "10": "VIN", "11": "VIN", "12": "VIN", "13": "GND"}, LMR51450, True, "custom:LMR51450"),
-        "L%d" % n: (IHLP, "6.8uH IHLP-2525", at("L"), {"1": sw, "2": out}, L6U8, True, "Device:L"),
+        "L%d" % n: (IHLP, "6.8uH FXL0630-6R8-M", at("L"), {"1": sw, "2": out}, L6U8, True, "Device:L"),
         "C%d1" % n: (C0603, "100nF 50V", at("CB"), {"1": sw, "2": boot}, C100N, True, "Device:C"),
         "C%d2" % n: (C1206, "10uF 50V", at("CI1"), {"1": "GND", "2": "VIN"}, C10U50, True, "Device:C"),
         "C%d3" % n: (C1206, "10uF 50V", at("CI2"), {"1": "GND", "2": "VIN"}, C10U50, True, "Device:C"),

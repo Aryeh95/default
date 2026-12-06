@@ -88,7 +88,7 @@ PARTS = {
            False, "custom:Header_UART"),
     # local decoupling at the off-board headers (sensors on a cable)
     "C9": (C0603, "100nF 50V", (64.8, 10.3, 90), {"1": "+3V3", "2": "GND"}, C100N, True, "Device:C"),
-    "C10": (C1206, "22uF 25V", (70.0, 33.5, 90), {"1": "+5V", "2": "GND"}, C22U, True, "Device:C"),
+    "C10": (C1206, "22uF 25V", (69.7, 33.5, 90), {"1": "+5V", "2": "GND"}, C22U, True, "Device:C"),
     "R14": (R0603, "4.7k", (16.0, 19.8, 0), {"1": "+3V3", "2": "SDA"}, R4K7, True, "Device:R"),
     "R15": (R0603, "4.7k", (16.0, 21.6, 0), {"1": "+3V3", "2": "SCL"}, R4K7, True, "Device:R"),
     # --- test pad for the charger voltage ---------------------------------

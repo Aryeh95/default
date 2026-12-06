@@ -421,7 +421,7 @@ def cell(r, name):
     r.add_track("VIN", T, [(cx + 1.438, cy - 1.25), (cx + 2.462, cy - 2.1), (cx + 2.462, cy - 5.8)], 0.8, g)
     g = r.add_track("GND", T, [(cx - 0.462, cy - 5.8), (cx - 0.462, cy - 3.2), (cx - 0.3, cy - 0.9)], 0.6)
     r.add_via("GND", cx - 0.462, cy - 4.5, 0.8, 0.4, g)
-    for dy in (-0.55, 0.55):
+    for dy in (-0.9, 0.0, 0.9):                        # three thermal vias in the exposed pad
         r.add_via("GND", cx, cy + dy, 0.6, 0.3, g)
     r.add_track("GND", T, [(cx + 1.438, cy + 0.75), (cx + 0.5, cy + 0.75)], 0.25, g)   # AGND -> pad
     if en != "VIN":

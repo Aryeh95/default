@@ -16,6 +16,7 @@ is 72 × 56 mm, 2-layer. The case in `case/` is still the rev B case and does no
 |---|---|---|
 | 12 V | One TPS54302, 3 A, both headers | **Three LMR51450** (5 A synchronous buck), one per fan header |
 | 5 V | TPS54302 | A fourth LMR51450 (same part) |
+| Converter cooling | — | Three thermal vias in each LMR51450's exposed pad into the bottom ground pour |
 | Inductors | Two types | One type for all four: 6.8 µH FXL0630-6R8-M, 48 mΩ, 6 A saturation (molded, soft saturation), on the IHLP-2525 land pattern |
 | Fan headers | 2, RPM on 2 | **3, RPM on all 3** (D8, D9, D10) |
 | Fan PWM line | No pull-up: fans hunted at 100 % with 5–7 fans | **1 kΩ pull-up to 5 V** (about 3.5 V or more even with 10 fans) |

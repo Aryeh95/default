@@ -163,9 +163,12 @@ for _i, (_c, _tach) in enumerate((("A", "TACH1"), ("B", "TACH2"), ("C", "TACH3")
                               {"1": "GND", "2": CELLS[_c][3], "3": "FAN_" + _tach, "4": "FAN_PWM"},
                               "C240840", False, "custom:Fan_4pin")
     # tach: 10 k pull-up at the header side, 10 k in series to the GPIO
-    # 1 nF with the 10 k pull-up: about 10 us, filters PWM pickup on long fan cables
-    PARTS["C%d" % (61 + _i)] = (C0603, "1nF 50V", (_x0 + 7.0, 45.6, 90),
-                                {"1": "FAN_" + _tach, "2": "GND"}, "C1588", True, "Device:C")
+    # 1 nF on the XIAO side of the 10 k series resistor: a 10 us RC low-pass on what
+    # reaches the pin (PWM pickup on long fan cables). FAN1's has no room by R62 (Q3/R8),
+    # so it sits at the other end of the same line, beside the XIAO's pin (J7 pin 2).
+    PARTS["C%d" % (61 + _i)] = (C0603, "1nF 50V",
+                                (42.5, 5.0, 0) if _i == 0 else (_x0 + 11.8, 45.6, -90),
+                                {"1": _tach + "_MCU", "2": "GND"}, "C1588", True, "Device:C")
     PARTS["R%d" % (61 + 2 * _i)] = (R0603, "10k", (_x0 + 8.6, 45.6, -90),
                                     {"1": "+3V3", "2": "FAN_" + _tach}, R10K, True, "Device:R")
     PARTS["R%d" % (62 + 2 * _i)] = (R0603, "10k", (_x0 + 10.2, 45.6, -90),

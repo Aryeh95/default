@@ -24,7 +24,7 @@ is 72 × 56 mm, 2-layer. The case in `case/` is still the rev B case and does no
 | 5 V | 5.18 V | **5.01 V** (100 k over 18 k + 1 k), under the 5.25 V limit for a fan PWM line |
 | Input | Ceramics only | SMAJ22A TVS diode, 100 µF electrolytic (its ESR damps plug-in ringing), 100 Ω + 1 µF filter on the CH224A supply, and a 1.5 mm bottom-layer path from USB-C to the shunt |
 | Input voltage sense | 100 k / 15 k | 100 k / 10 k: 20 V reads 1.82 V, inside every XIAO's ADC range (the C3's ends at about 2.5 V) |
-| Tach inputs | 10 k pull-up and 10 k series | Plus 1 nF to ground on each, against PWM pickup on long fan cables |
+| Tach inputs | 10 k pull-up and 10 k series | Plus 1 nF to ground on the XIAO side of each 10 k (a 10 µs low-pass), against PWM pickup on long fan cables |
 | Headers | — | Per-pin labels (G/12/T/P, G/3V3/SDA/SCL, G/5V/RX/TX); 100 nF at the I2C header and 22 µF at the UART header for sensors on a cable |
 | 20 V | Optional | Firmware asks for 20 V by default (10 fans need about 60 W) |
 | XIAO | USB end at the board edge | Turned round: **antenna end at the board edge**, USB port facing in |
